@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for generating professional AI chatbot responses.
+ * @fileOverview This file defines a Genkit flow for generating high-quality AI chatbot responses.
  *
  * - generateAIChatResponse - Handles sending user messages and history to Gemini 2.5 Flash.
  * - AIChatResponseInput - Schema for the message and conversation context.
@@ -40,11 +40,11 @@ const aiChatResponsePrompt = ai.definePrompt({
   name: 'aiChatResponsePrompt',
   input: {schema: AIChatResponseInputSchema},
   output: {schema: AIChatResponseOutputSchema},
-  prompt: `You are a highly intelligent, professional, and helpful AI assistant. 
-Your goal is to provide accurate, concise, and engaging answers. 
-Maintain a friendly yet respectful tone. 
+  prompt: `You are a professional AI Assistant. 
+Provide helpful, accurate, and concise information. 
+Use Markdown for formatting if helpful (lists, bold text, etc.).
 
-Conversation Context:
+Conversation History:
 {{#if history}}
   {{#each history}}
     {{#if (eq role "user")}}
@@ -55,8 +55,8 @@ Conversation Context:
   {{/each}}
 {{/if}}
 
-User: {{{message}}}
-Assistant:`,
+Current User Request: {{{message}}}
+Assistant Response:`,
 });
 
 const aiChatResponseFlow = ai.defineFlow(
@@ -66,20 +66,25 @@ const aiChatResponseFlow = ai.defineFlow(
     outputSchema: AIChatResponseOutputSchema,
   },
   async input => {
-    const {output} = await ai.generate({
-      prompt: aiChatResponsePrompt.name,
-      input: input,
-      model: googleAI.model('gemini-2.5-flash'),
-      config: {
-        maxOutputTokens: 1024,
-        temperature: 0.7,
-      },
-    });
+    try {
+      const {output} = await ai.generate({
+        prompt: aiChatResponsePrompt.name,
+        input: input,
+        model: googleAI.model('gemini-2.5-flash'),
+        config: {
+          maxOutputTokens: 2048,
+          temperature: 0.7,
+        },
+      });
 
-    if (!output) {
-      throw new Error('The AI failed to generate a response.');
+      if (!output) {
+        throw new Error('The AI failed to generate a response.');
+      }
+
+      return output;
+    } catch (error: any) {
+      console.error('Genkit flow error:', error);
+      throw new Error(error.message || 'Internal AI Error');
     }
-
-    return output;
   }
 );

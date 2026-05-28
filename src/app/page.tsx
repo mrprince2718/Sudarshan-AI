@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ChatBubble } from '@/components/chat/chat-bubble';
 import { ChatInput } from '@/components/chat/chat-input';
 import { generateAIChatResponse, type AIChatResponseOutput } from '@/ai/flows/ai-chat-response';
-import { Bot, Sparkles, Terminal } from 'lucide-react';
+import { Bot, Sparkles, Terminal, Trash2, Github } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface Message {
   id: string;
@@ -20,10 +21,7 @@ export default function ChatPage() {
 
   const scrollToBottom = () => {
     if (scrollRef.current) {
-      scrollRef.current.scrollTo({
-        top: scrollRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   };
 
@@ -31,7 +29,14 @@ export default function ChatPage() {
     scrollToBottom();
   }, [messages, isLoading]);
 
+  const clearChat = () => {
+    setMessages([]);
+    setError(null);
+  };
+
   const handleSend = async (text: string) => {
+    if (!text.trim()) return;
+
     const userMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
@@ -43,7 +48,8 @@ export default function ChatPage() {
     setError(null);
 
     try {
-      const history = messages.slice(-6).map((msg) => ({
+      // Keep last 10 messages for context
+      const history = messages.slice(-10).map((msg) => ({
         role: msg.role,
         parts: [{ text: msg.content }],
       }));
@@ -60,9 +66,9 @@ export default function ChatPage() {
       };
 
       setMessages((prev) => [...prev, aiMessage]);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Chat error:', err);
-      setError('Connection lost. Please try again.');
+      setError(err.message || 'Something went wrong. Please check your API key.');
     } finally {
       setIsLoading(false);
     }
@@ -71,7 +77,7 @@ export default function ChatPage() {
   return (
     <div className="flex flex-col h-screen bg-[#0A0A0A] text-slate-200 font-body">
       {/* Header */}
-      <header className="px-6 py-4 border-b border-white/5 bg-[#0A0A0A]/90 backdrop-blur-xl sticky top-0 z-20">
+      <header className="px-6 py-4 border-b border-white/5 bg-[#0A0A0A]/90 backdrop-blur-xl sticky top-0 z-30">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="bg-primary/20 p-2 rounded-xl border border-primary/30">
@@ -79,7 +85,7 @@ export default function ChatPage() {
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-white leading-none">
-                AI Assistant
+                Sarvam AI
               </h1>
               <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-1 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
@@ -87,9 +93,23 @@ export default function ChatPage() {
               </p>
             </div>
           </div>
-          <div className="hidden sm:flex items-center gap-4 text-xs font-medium text-slate-500">
-            <span className="flex items-center gap-1.5"><Terminal className="w-3.5 h-3.5" /> Deploy Ready</span>
-            <span className="flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5" /> Pro Mode</span>
+          
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={clearChat}
+              className="text-slate-400 hover:text-white hover:bg-white/5"
+              title="Clear Conversation"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+            <div className="hidden sm:flex items-center gap-4 text-xs font-medium text-slate-500 ml-4">
+              <span className="flex items-center gap-1.5"><Terminal className="w-3.5 h-3.5" /> Production Ready</span>
+              <a href="https://github.com" target="_blank" rel="noopener" className="flex items-center gap-1.5 hover:text-white transition-colors">
+                <Github className="w-3.5 h-3.5" /> Source
+              </a>
+            </div>
           </div>
         </div>
       </header>
@@ -97,39 +117,47 @@ export default function ChatPage() {
       {/* Main Chat Area */}
       <div 
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-4 py-6 scroll-smooth custom-scrollbar"
+        className="flex-1 overflow-y-auto px-4 py-6 scroll-smooth"
       >
         <div className="max-w-3xl mx-auto flex flex-col min-h-full">
           {messages.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center space-y-6 text-center py-12 animate-fade-in">
+            <div className="flex-1 flex flex-col items-center justify-center space-y-8 text-center py-12 animate-fade-in">
               <div className="relative">
                 <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
-                <div className="relative w-24 h-24 rounded-3xl bg-[#1A1A1A] flex items-center justify-center shadow-2xl border border-white/10 rotate-3">
+                <div className="relative w-24 h-24 rounded-3xl bg-[#1A1A1A] flex items-center justify-center shadow-2xl border border-white/10 rotate-3 transition-transform hover:rotate-0 duration-500">
                   <Bot className="w-12 h-12 text-primary" />
                 </div>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <h2 className="text-4xl font-black text-white tracking-tighter">
-                  How can I help you?
+                  Welcome to Sarvam AI
                 </h2>
-                <p className="text-slate-400 text-lg max-w-md mx-auto">
-                  Your instant AI companion. Ask me anything from code to creative writing.
+                <p className="text-slate-400 text-lg max-w-md mx-auto leading-relaxed">
+                  Your high-performance intelligence partner. Ready to assist with coding, writing, and logic.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg mt-8">
-                {['Write a short story', 'Debug some React code', 'Explain quantum physics', 'Plan a travel itinerary'].map((hint) => (
+                {[
+                  'Explain quantum computing in simple terms', 
+                  'Write a clean React component for a toggle switch', 
+                  'Give me some healthy breakfast ideas', 
+                  'Help me debug a TypeScript error'
+                ].map((hint) => (
                   <button
                     key={hint}
                     onClick={() => handleSend(hint)}
-                    className="p-4 text-sm text-left bg-[#1A1A1A] hover:bg-[#252525] border border-white/5 rounded-2xl transition-all duration-200 text-slate-300 hover:text-white"
+                    className="p-4 text-sm text-left bg-[#1A1A1A] hover:bg-[#252525] border border-white/5 rounded-2xl transition-all duration-200 text-slate-300 hover:text-white hover:border-primary/20 group"
                   >
-                    {hint}
+                    <span className="flex justify-between items-center">
+                      {hint}
+                      <Sparkles className="w-3 h-3 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </span>
                   </button>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="space-y-6 pb-4">
+            <div className="space-y-6 pb-24">
               {messages.map((msg) => (
                 <ChatBubble 
                   key={msg.id} 
@@ -146,9 +174,10 @@ export default function ChatPage() {
               )}
               {error && (
                 <div className="flex justify-center my-6 animate-fade-in">
-                  <p className="bg-destructive/10 text-destructive text-sm px-6 py-3 rounded-2xl border border-destructive/20 font-semibold shadow-2xl">
-                    {error}
-                  </p>
+                  <div className="bg-destructive/10 text-destructive text-sm px-6 py-4 rounded-2xl border border-destructive/20 font-medium shadow-2xl max-w-md text-center">
+                    <p className="font-bold mb-1">Error detected</p>
+                    <p className="opacity-80">{error}</p>
+                  </div>
                 </div>
               )}
             </div>
@@ -157,23 +186,28 @@ export default function ChatPage() {
       </div>
 
       {/* Input Section */}
-      <div className="bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A] to-transparent pt-10 pb-4">
-        <ChatInput onSend={handleSend} disabled={isLoading} />
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A] to-transparent pt-12 pb-4 px-4 z-20">
+        <div className="max-w-3xl mx-auto">
+          <ChatInput onSend={handleSend} disabled={isLoading} />
+          <p className="text-[10px] text-center text-slate-600 mt-2">
+            AI can make mistakes. Check important info.
+          </p>
+        </div>
       </div>
 
       <style jsx global>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 5px;
+        ::-webkit-scrollbar {
+          width: 6px;
         }
-        .custom-scrollbar::-webkit-scrollbar-track {
+        ::-webkit-scrollbar-track {
           background: transparent;
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.08);
+        ::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.05);
           border-radius: 10px;
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(255, 255, 255, 0.15);
+        ::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.1);
         }
       `}</style>
     </div>
