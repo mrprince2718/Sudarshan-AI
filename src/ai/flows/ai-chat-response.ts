@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for generating high-quality AI chatbot responses.
+ * @fileOverview This file defines a Genkit flow for Akasha AI, a high-performance intelligent chatbot.
  *
  * - generateAIChatResponse - Handles sending user messages and history to Gemini 2.5 Flash.
  * - AIChatResponseInput - Schema for the message and conversation context.
@@ -40,9 +40,10 @@ const aiChatResponsePrompt = ai.definePrompt({
   name: 'aiChatResponsePrompt',
   input: {schema: AIChatResponseInputSchema},
   output: {schema: AIChatResponseOutputSchema},
-  prompt: `You are a professional AI Assistant. 
+  prompt: `You are Akasha AI, a professional and highly advanced intelligence assistant. 
+Your name is inspired by the cosmic element 'Akasha', which represents the universal field of all knowledge.
 Provide helpful, accurate, and concise information. 
-Use Markdown for formatting if helpful (lists, bold text, etc.).
+Use Markdown for formatting if helpful (lists, bold text, code blocks, etc.).
 
 Conversation History:
 {{#if history}}
@@ -108,9 +109,8 @@ const aiChatResponseFlow = ai.defineFlow(
 
     console.error('Genkit flow error after retries:', lastError);
     
-    // Provide a more user-friendly error message if it's a 503/high demand issue
     if (lastError?.message?.includes('503') || lastError?.message?.includes('UNAVAILABLE') || lastError?.message?.includes('high demand')) {
-      throw new Error('Sarvam AI is currently experiencing high traffic. Please try again in a few seconds.');
+      throw new Error('Akasha AI is currently experiencing high demand. Please try again in a moment.');
     }
     
     throw new Error(lastError?.message || 'Internal AI Error');

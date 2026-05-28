@@ -1,11 +1,11 @@
-# Sarvam AI - Next.js AI Chatbot
+# Akasha AI - Next.js AI Chatbot
 
-A professional, high-performance AI chatbot built with Next.js 15, Genkit, and Gemini 2.5 Flash.
+A professional, high-performance AI chatbot inspired by the cosmic element of knowledge, built with Next.js 15, Genkit, and Gemini 2.5 Flash.
 
 ## Features
 - **Near-Instant Responses**: Powered by Gemini 2.5 Flash.
-- **Context Aware**: Remembers the last 10 messages in the conversation.
-- **Robustness**: Built-in exponential backoff for handling API demand spikes (503 errors).
+- **Cosmic Intelligence**: Designed for high-performance logic, coding, and writing tasks.
+- **Robustness**: Built-in exponential backoff for handling API demand spikes.
 - **Modern UI**: Clean, dark-mode interface with Tailwind CSS and ShadCN UI.
 - **Deploy Ready**: Fully compatible with Vercel, Netlify, and GitHub.
 

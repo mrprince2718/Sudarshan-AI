@@ -81,11 +81,11 @@ export default function ChatPage() {
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="bg-primary/20 p-2 rounded-xl border border-primary/30">
-              <Bot className="w-5 h-5 text-primary" />
+              <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-white leading-none">
-                Sarvam AI
+                Akasha AI
               </h1>
               <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-1 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
@@ -125,23 +125,23 @@ export default function ChatPage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
                 <div className="relative w-24 h-24 rounded-3xl bg-[#1A1A1A] flex items-center justify-center shadow-2xl border border-white/10 rotate-3 transition-transform hover:rotate-0 duration-500">
-                  <Bot className="w-12 h-12 text-primary" />
+                  <Sparkles className="w-12 h-12 text-primary" />
                 </div>
               </div>
               <div className="space-y-3">
                 <h2 className="text-4xl font-black text-white tracking-tighter">
-                  Welcome to Sarvam AI
+                  Welcome to Akasha AI
                 </h2>
                 <p className="text-slate-400 text-lg max-w-md mx-auto leading-relaxed">
-                  Your high-performance intelligence partner. Ready to assist with coding, writing, and logic.
+                  Your cosmic intelligence partner. Ready to assist with coding, writing, and logical strategy.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg mt-8">
                 {[
-                  'Explain quantum computing in simple terms', 
-                  'Write a clean React component for a toggle switch', 
-                  'Give me some healthy breakfast ideas', 
-                  'Help me debug a TypeScript error'
+                  'What is the origin of the word Akasha?', 
+                  'Write a high-performance Rust function', 
+                  'Explain the concept of Dharma in life', 
+                  'Help me optimize my React application'
                 ].map((hint) => (
                   <button
                     key={hint}
@@ -175,7 +175,7 @@ export default function ChatPage() {
               {error && (
                 <div className="flex justify-center my-6 animate-fade-in">
                   <div className="bg-destructive/10 text-destructive text-sm px-6 py-4 rounded-2xl border border-destructive/20 font-medium shadow-2xl max-w-md text-center">
-                    <p className="font-bold mb-1">Error detected</p>
+                    <p className="font-bold mb-1">System Interrupt</p>
                     <p className="opacity-80">{error}</p>
                   </div>
                 </div>
@@ -190,7 +190,7 @@ export default function ChatPage() {
         <div className="max-w-3xl mx-auto">
           <ChatInput onSend={handleSend} disabled={isLoading} />
           <p className="text-[10px] text-center text-slate-600 mt-2">
-            AI can make mistakes. Check important info.
+            Akasha AI provides information for guidance. Always verify critical facts.
           </p>
         </div>
       </div>
