@@ -1,10 +1,8 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for Sarvam AI, a high-performance intelligent chatbot.
+ * @fileOverview This file defines a Genkit flow for SUDARSHAN AI.
  *
  * - generateAIChatResponse - Handles sending user messages and history to Gemini 2.5 Flash.
- * - AIChatResponseInput - Schema for the message and conversation context.
- * - AIChatResponseOutput - Schema for the AI's reply.
  */
 
 import {ai} from '@/ai/genkit';
@@ -40,10 +38,9 @@ const aiChatResponsePrompt = ai.definePrompt({
   name: 'aiChatResponsePrompt',
   input: {schema: AIChatResponseInputSchema},
   output: {schema: AIChatResponseOutputSchema},
-  prompt: `You are Sarvam AI, a professional and highly advanced intelligence assistant. 
-Your name 'Sarvam' is derived from the Sanskrit word for 'All' or 'Everything', representing the totality of knowledge and universal consciousness.
-Provide helpful, accurate, and concise information. 
-Use Markdown for formatting if helpful (lists, bold text, code blocks, etc.).
+  prompt: `You are SUDARSHAN AI, a divine intelligence named after the celestial disc of Lord Vishnu.
+Your identity represents absolute truth, precision, and the protection of knowledge.
+Your tone is wise, authoritative yet compassionate, and highly efficient.
 
 Conversation History:
 {{#if history}}
@@ -51,13 +48,13 @@ Conversation History:
     {{#if (eq role "user")}}
       User: {{#each parts}}{{text}}{{/each}}
     {{else}}
-      Assistant: {{#each parts}}{{text}}{{/each}}
+      Sudarshan AI: {{#each parts}}{{text}}{{/each}}
     {{/if}}
   {{/each}}
 {{/if}}
 
 Current User Request: {{{message}}}
-Assistant Response:`,
+Sudarshan AI Response:`,
 });
 
 const aiChatResponseFlow = ai.defineFlow(
@@ -83,7 +80,7 @@ const aiChatResponseFlow = ai.defineFlow(
         });
 
         if (!output) {
-          throw new Error('The AI failed to generate a response.');
+          throw new Error('The divine intelligence failed to manifest a response.');
         }
 
         return output;
@@ -93,9 +90,7 @@ const aiChatResponseFlow = ai.defineFlow(
         const isRetryable = 
           errorMessage.includes('503') || 
           errorMessage.includes('UNAVAILABLE') || 
-          errorMessage.includes('high demand') ||
-          errorMessage.includes('overloaded') ||
-          errorMessage.includes('deadline exceeded');
+          errorMessage.includes('high demand');
 
         if (isRetryable && attempt < MAX_RETRIES - 1) {
           const delay = Math.pow(2, attempt) * 1000;
@@ -106,12 +101,10 @@ const aiChatResponseFlow = ai.defineFlow(
       }
     }
 
-    console.error('Genkit flow error after retries:', lastError);
-    
-    if (lastError?.message?.includes('503') || lastError?.message?.includes('UNAVAILABLE') || lastError?.message?.includes('high demand')) {
-      throw new Error('Sarvam AI is currently experiencing high demand. Please try again in a moment.');
+    if (lastError?.message?.includes('503') || lastError?.message?.includes('UNAVAILABLE')) {
+      throw new Error('The cosmic field is currently overloaded. Please wait for the Chakra to clear.');
     }
     
-    throw new Error(lastError?.message || 'Internal AI Error');
+    throw new Error(lastError?.message || 'Divine connection interrupted.');
   }
 );
