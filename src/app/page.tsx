@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ChatBubble } from '@/components/chat/chat-bubble';
 import { ChatInput } from '@/components/chat/chat-input';
 import { generateAIChatResponse, type AIChatResponseOutput } from '@/ai/flows/ai-chat-response';
+import { Bot, Sparkles, Terminal } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -42,8 +43,7 @@ export default function ChatPage() {
     setError(null);
 
     try {
-      // Map history to the format required by the flow (last 10 messages for context)
-      const history = messages.slice(-10).map((msg) => ({
+      const history = messages.slice(-6).map((msg) => ({
         role: msg.role,
         parts: [{ text: msg.content }],
       }));
@@ -62,26 +62,34 @@ export default function ChatPage() {
       setMessages((prev) => [...prev, aiMessage]);
     } catch (err) {
       console.error('Chat error:', err);
-      setError('Something went wrong. Try again.');
+      setError('Connection lost. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col h-screen bg-[#121212] text-white">
+    <div className="flex flex-col h-screen bg-[#0A0A0A] text-slate-200 font-body">
       {/* Header */}
-      <header className="px-6 py-4 border-b border-white/5 bg-[#121212]/80 backdrop-blur-md sticky top-0 z-10">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-headline font-bold tracking-tight text-white/90">
-            Sarvam AI
-          </h1>
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-            </span>
-            <span className="text-xs text-muted-foreground uppercase tracking-widest font-medium">Online</span>
+      <header className="px-6 py-4 border-b border-white/5 bg-[#0A0A0A]/90 backdrop-blur-xl sticky top-0 z-20">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-primary/20 p-2 rounded-xl border border-primary/30">
+              <Bot className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight text-white leading-none">
+                AI Assistant
+              </h1>
+              <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-1 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
+                Gemini 2.5 Flash
+              </p>
+            </div>
+          </div>
+          <div className="hidden sm:flex items-center gap-4 text-xs font-medium text-slate-500">
+            <span className="flex items-center gap-1.5"><Terminal className="w-3.5 h-3.5" /> Deploy Ready</span>
+            <span className="flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5" /> Pro Mode</span>
           </div>
         </div>
       </header>
@@ -89,25 +97,39 @@ export default function ChatPage() {
       {/* Main Chat Area */}
       <div 
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-4 py-8 custom-scrollbar"
+        className="flex-1 overflow-y-auto px-4 py-6 scroll-smooth custom-scrollbar"
       >
         <div className="max-w-3xl mx-auto flex flex-col min-h-full">
           {messages.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center space-y-4 text-center p-8 animate-fade-in">
-              <div className="w-20 h-20 rounded-full bg-[#212121] flex items-center justify-center mb-4 shadow-xl border border-white/5">
-                <svg className="w-10 h-10 text-primary" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
-                </svg>
+            <div className="flex-1 flex flex-col items-center justify-center space-y-6 text-center py-12 animate-fade-in">
+              <div className="relative">
+                <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
+                <div className="relative w-24 h-24 rounded-3xl bg-[#1A1A1A] flex items-center justify-center shadow-2xl border border-white/10 rotate-3">
+                  <Bot className="w-12 h-12 text-primary" />
+                </div>
               </div>
-              <h2 className="text-4xl md:text-5xl font-headline font-bold text-white tracking-tight">
-                Hello Prince!
-              </h2>
-              <p className="text-muted-foreground max-w-sm mx-auto text-lg">
-                I'm your professional assistant. How can I help you today?
-              </p>
+              <div className="space-y-2">
+                <h2 className="text-4xl font-black text-white tracking-tighter">
+                  How can I help you?
+                </h2>
+                <p className="text-slate-400 text-lg max-w-md mx-auto">
+                  Your instant AI companion. Ask me anything from code to creative writing.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg mt-8">
+                {['Write a short story', 'Debug some React code', 'Explain quantum physics', 'Plan a travel itinerary'].map((hint) => (
+                  <button
+                    key={hint}
+                    onClick={() => handleSend(hint)}
+                    className="p-4 text-sm text-left bg-[#1A1A1A] hover:bg-[#252525] border border-white/5 rounded-2xl transition-all duration-200 text-slate-300 hover:text-white"
+                  >
+                    {hint}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-6 pb-4">
               {messages.map((msg) => (
                 <ChatBubble 
                   key={msg.id} 
@@ -123,8 +145,8 @@ export default function ChatPage() {
                 />
               )}
               {error && (
-                <div className="flex justify-center my-4 animate-fade-in">
-                  <p className="bg-destructive/10 text-destructive text-sm px-4 py-2 rounded-full border border-destructive/20 font-medium">
+                <div className="flex justify-center my-6 animate-fade-in">
+                  <p className="bg-destructive/10 text-destructive text-sm px-6 py-3 rounded-2xl border border-destructive/20 font-semibold shadow-2xl">
                     {error}
                   </p>
                 </div>
@@ -135,21 +157,23 @@ export default function ChatPage() {
       </div>
 
       {/* Input Section */}
-      <ChatInput onSend={handleSend} disabled={isLoading} />
+      <div className="bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A] to-transparent pt-10 pb-4">
+        <ChatInput onSend={handleSend} disabled={isLoading} />
+      </div>
 
       <style jsx global>{`
         .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
+          width: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
           background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.05);
+          background: rgba(255, 255, 255, 0.08);
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(255, 255, 255, 0.1);
+          background: rgba(255, 255, 255, 0.15);
         }
       `}</style>
     </div>
