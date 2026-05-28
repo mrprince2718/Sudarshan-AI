@@ -48,7 +48,6 @@ export default function ChatPage() {
     setError(null);
 
     try {
-      // Keep last 10 messages for context
       const history = messages.slice(-10).map((msg) => ({
         role: msg.role,
         parts: [{ text: msg.content }],
@@ -85,7 +84,7 @@ export default function ChatPage() {
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-white leading-none">
-                Akasha AI
+                Sarvam AI
               </h1>
               <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-1 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
@@ -130,17 +129,17 @@ export default function ChatPage() {
               </div>
               <div className="space-y-3">
                 <h2 className="text-4xl font-black text-white tracking-tighter">
-                  Welcome to Akasha AI
+                  Welcome to Sarvam AI
                 </h2>
                 <p className="text-slate-400 text-lg max-w-md mx-auto leading-relaxed">
-                  Your cosmic intelligence partner. Ready to assist with coding, writing, and logical strategy.
+                  Your universal intelligence partner. Ready to assist with coding, writing, and logical strategy.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg mt-8">
                 {[
-                  'What is the origin of the word Akasha?', 
+                  'Explain the concept of Sarvam', 
                   'Write a high-performance Rust function', 
-                  'Explain the concept of Dharma in life', 
+                  'What is the meaning of Dharma?', 
                   'Help me optimize my React application'
                 ].map((hint) => (
                   <button
@@ -190,7 +189,7 @@ export default function ChatPage() {
         <div className="max-w-3xl mx-auto">
           <ChatInput onSend={handleSend} disabled={isLoading} />
           <p className="text-[10px] text-center text-slate-600 mt-2">
-            Akasha AI provides information for guidance. Always verify critical facts.
+            Sarvam AI provides information for guidance. Always verify critical facts.
           </p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for Akasha AI, a high-performance intelligent chatbot.
+ * @fileOverview This file defines a Genkit flow for Sarvam AI, a high-performance intelligent chatbot.
  *
  * - generateAIChatResponse - Handles sending user messages and history to Gemini 2.5 Flash.
  * - AIChatResponseInput - Schema for the message and conversation context.
@@ -40,8 +40,8 @@ const aiChatResponsePrompt = ai.definePrompt({
   name: 'aiChatResponsePrompt',
   input: {schema: AIChatResponseInputSchema},
   output: {schema: AIChatResponseOutputSchema},
-  prompt: `You are Akasha AI, a professional and highly advanced intelligence assistant. 
-Your name is inspired by the cosmic element 'Akasha', which represents the universal field of all knowledge.
+  prompt: `You are Sarvam AI, a professional and highly advanced intelligence assistant. 
+Your name 'Sarvam' is derived from the Sanskrit word for 'All' or 'Everything', representing the totality of knowledge and universal consciousness.
 Provide helpful, accurate, and concise information. 
 Use Markdown for formatting if helpful (lists, bold text, code blocks, etc.).
 
@@ -98,7 +98,6 @@ const aiChatResponseFlow = ai.defineFlow(
           errorMessage.includes('deadline exceeded');
 
         if (isRetryable && attempt < MAX_RETRIES - 1) {
-          // Exponential backoff: 1s, 2s, 4s
           const delay = Math.pow(2, attempt) * 1000;
           await new Promise(resolve => setTimeout(resolve, delay));
           continue;
@@ -110,7 +109,7 @@ const aiChatResponseFlow = ai.defineFlow(
     console.error('Genkit flow error after retries:', lastError);
     
     if (lastError?.message?.includes('503') || lastError?.message?.includes('UNAVAILABLE') || lastError?.message?.includes('high demand')) {
-      throw new Error('Akasha AI is currently experiencing high demand. Please try again in a moment.');
+      throw new Error('Sarvam AI is currently experiencing high demand. Please try again in a moment.');
     }
     
     throw new Error(lastError?.message || 'Internal AI Error');
