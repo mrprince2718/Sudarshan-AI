@@ -66,25 +66,53 @@ const aiChatResponseFlow = ai.defineFlow(
     outputSchema: AIChatResponseOutputSchema,
   },
   async input => {
-    try {
-      const {output} = await ai.generate({
-        prompt: aiChatResponsePrompt.name,
-        input: input,
-        model: googleAI.model('gemini-2.5-flash'),
-        config: {
-          maxOutputTokens: 2048,
-          temperature: 0.7,
-        },
-      });
+    const MAX_RETRIES = 3;
+    let lastError: any;
 
-      if (!output) {
-        throw new Error('The AI failed to generate a response.');
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      try {
+        const {output} = await ai.generate({
+          prompt: aiChatResponsePrompt.name,
+          input: input,
+          model: googleAI.model('gemini-2.5-flash'),
+          config: {
+            maxOutputTokens: 2048,
+            temperature: 0.7,
+          },
+        });
+
+        if (!output) {
+          throw new Error('The AI failed to generate a response.');
+        }
+
+        return output;
+      } catch (error: any) {
+        lastError = error;
+        const errorMessage = error.message || '';
+        const isRetryable = 
+          errorMessage.includes('503') || 
+          errorMessage.includes('UNAVAILABLE') || 
+          errorMessage.includes('high demand') ||
+          errorMessage.includes('overloaded') ||
+          errorMessage.includes('deadline exceeded');
+
+        if (isRetryable && attempt < MAX_RETRIES - 1) {
+          // Exponential backoff: 1s, 2s, 4s
+          const delay = Math.pow(2, attempt) * 1000;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+        break;
       }
-
-      return output;
-    } catch (error: any) {
-      console.error('Genkit flow error:', error);
-      throw new Error(error.message || 'Internal AI Error');
     }
+
+    console.error('Genkit flow error after retries:', lastError);
+    
+    // Provide a more user-friendly error message if it's a 503/high demand issue
+    if (lastError?.message?.includes('503') || lastError?.message?.includes('UNAVAILABLE') || lastError?.message?.includes('high demand')) {
+      throw new Error('Sarvam AI is currently experiencing high traffic. Please try again in a few seconds.');
+    }
+    
+    throw new Error(lastError?.message || 'Internal AI Error');
   }
 );
